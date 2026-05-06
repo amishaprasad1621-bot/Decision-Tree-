@@ -1,0 +1,690 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "6852ecd2-677a-4af1-9d9f-ed2f352a369b",
+   "metadata": {},
+   "source": [
+    "Q1. What is a Decision Tree? Explain its structure."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b5734c0d-f3a4-43a8-b491-25728526f624",
+   "metadata": {},
+   "source": [
+    "A Decision Tree is a supervised learning algorithm used for both classification and regression. It works like a flowchart where the data is split based on specific features to reach a final decision.\n",
+    "\n",
+    "Structure:\n",
+    "\n",
+    "Root Node: The very top of the tree representing the entire dataset. It is the first split.\n",
+    "\n",
+    "Internal Nodes (Decision Nodes): These represent a \"test\" on an attribute (e.g., \"Is age > 30?\").\n",
+    "\n",
+    "Branches: These represent the outcome of the test (e.g., \"Yes\" or \"No\").\n",
+    "\n",
+    "Leaf Nodes (Terminal Nodes): The final classification or value. No further splits occur here.\n",
+    "\n",
+    "Real-life Example: Deciding whether to play outside.\n",
+    "\n",
+    "Root: Is it raining?\n",
+    "\n",
+    "Branch (Yes): Stay inside (Leaf).\n",
+    "\n",
+    "Branch (No): Is it too hot?\n",
+    "\n",
+    "Branch (Yes): Stay inside (Leaf); Branch (No): Go play! (Leaf)."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a0c09614-02e4-4ddb-b912-5b202dfcd192",
+   "metadata": {},
+   "source": [
+    "Q2. Gini Impurity vs. Entropy"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "bb80bfa4-acef-420a-a468-55ad94842587",
+   "metadata": {},
+   "source": [
+    "Both are used to decide how a node should be split, but they calculate \"purity\" differently.FeatureGini ImpurityEntropyFormula$1 - \\sum (P_i)^2$$-\\sum P_i \\log_2(P_i)$ComputationFaster (no log calculations).Slower (requires logarithmic math).Range0 to 0.50 to 1Scikit-learn Default: Gini Impurity is the default because it is computationally more efficient and generally provides similar results to Entropy."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "169795fa-e36f-421e-852a-7eb9c4ecfdd0",
+   "metadata": {},
+   "source": [
+    "Q3. Overfitting in Decision Trees"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "51823cfb-8e22-4679-ad01-8e0d6f2be91b",
+   "metadata": {},
+   "source": [
+    "Overfitting occurs when a tree grows too deep and complex, learning the \"noise\" and specific details of the training data rather than the general patterns.\n",
+    "\n",
+    "How to detect it: You compare the accuracy of your training data vs. your testing data. If Training Accuracy is very high (e.g., 99%) but Testing Accuracy is low (e.g., 70%), your model is overfitting."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "3cf28e35-45e5-4b32-837a-89cb9cc611ce",
+   "metadata": {},
+   "source": [
+    "Q4. Pruning in Decision Trees"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "8e661a7b-80b2-4e72-9168-464945435af6",
+   "metadata": {},
+   "source": [
+    "Pruning is the process of removing branches that provide little power to classify instances, which helps reduce overfitting.\n",
+    "\n",
+    "Pre-pruning: Stopping the tree growth early (e.g., setting max_depth or min_samples_split) before it becomes too complex.\n",
+    "\n",
+    "Post-pruning: Allowing the tree to grow fully and then removing the \"weak\" branches based on their contribution to accuracy."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "bb981179-2ddf-4a18-8ec9-9489e3dc1bf1",
+   "metadata": {},
+   "source": [
+    "Q5. What is Feature Importance?"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "01ccb797-5cad-4551-8a2a-af7850d630b3",
+   "metadata": {},
+   "source": [
+    "Feature Importance assigns a score to each input feature based on how useful they were at predicting the target variable.\n",
+    "\n",
+    "Business Value: It helps a bank identify which customer attributes (like balance, job, or duration of call) actually drive a \"yes\" response. This allows the marketing team to focus their budget on the factors that actually matter."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b7f1e66a-49ce-4b11-8929-0308a1d71931",
+   "metadata": {},
+   "source": [
+    "Q6. Data Understanding\n",
+    "\n",
+    "Load the dataset\n",
+    "\n",
+    "Display first 5 rows\n",
+    "\n",
+    "Check:\n",
+    "\n",
+    "Shape\n",
+    "\n",
+    "Data types\n",
+    "\n",
+    "Column names\n",
+    "\n",
+    "Interpret:\n",
+    "\n",
+    "What types of variables are present?"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "1128bd26-1a59-4dee-b929-f84cd8489e4c",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "First 5 rows:\n",
+      "   age         job  marital  education default  balance housing loan  contact  \\\n",
+      "0   59      admin.  married  secondary      no     2343     yes   no  unknown   \n",
+      "1   56      admin.  married  secondary      no       45      no   no  unknown   \n",
+      "2   41  technician  married  secondary      no     1270     yes   no  unknown   \n",
+      "3   55    services  married  secondary      no     2476     yes   no  unknown   \n",
+      "4   54      admin.  married   tertiary      no      184      no   no  unknown   \n",
+      "\n",
+      "   day month  duration  campaign  pdays  previous poutcome deposit  \n",
+      "0    5   may      1042         1     -1         0  unknown     yes  \n",
+      "1    5   may      1467         1     -1         0  unknown     yes  \n",
+      "2    5   may      1389         1     -1         0  unknown     yes  \n",
+      "3    5   may       579         1     -1         0  unknown     yes  \n",
+      "4    5   may       673         2     -1         0  unknown     yes  \n",
+      "\n",
+      "Shape of dataset: (11162, 17)\n",
+      "\n",
+      "Data Types and Missing Values:\n",
+      "<class 'pandas.core.frame.DataFrame'>\n",
+      "RangeIndex: 11162 entries, 0 to 11161\n",
+      "Data columns (total 17 columns):\n",
+      " #   Column     Non-Null Count  Dtype \n",
+      "---  ------     --------------  ----- \n",
+      " 0   age        11162 non-null  int64 \n",
+      " 1   job        11162 non-null  object\n",
+      " 2   marital    11162 non-null  object\n",
+      " 3   education  11162 non-null  object\n",
+      " 4   default    11162 non-null  object\n",
+      " 5   balance    11162 non-null  int64 \n",
+      " 6   housing    11162 non-null  object\n",
+      " 7   loan       11162 non-null  object\n",
+      " 8   contact    11162 non-null  object\n",
+      " 9   day        11162 non-null  int64 \n",
+      " 10  month      11162 non-null  object\n",
+      " 11  duration   11162 non-null  int64 \n",
+      " 12  campaign   11162 non-null  int64 \n",
+      " 13  pdays      11162 non-null  int64 \n",
+      " 14  previous   11162 non-null  int64 \n",
+      " 15  poutcome   11162 non-null  object\n",
+      " 16  deposit    11162 non-null  object\n",
+      "dtypes: int64(7), object(10)\n",
+      "memory usage: 1.4+ MB\n",
+      "None\n"
+     ]
+    }
+   ],
+   "source": [
+    "import pandas as pd\n",
+    "\n",
+    "# Q6: Data Understanding\n",
+    "df = pd.read_csv('bank.csv') # Ensure the file is in your working directory\n",
+    "print(\"First 5 rows:\")\n",
+    "print(df.head())\n",
+    "\n",
+    "print(\"\\nShape of dataset:\", df.shape)\n",
+    "print(\"\\nData Types and Missing Values:\")\n",
+    "print(df.info())"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "5cbbfdef-151d-4acd-bf03-d9b9b1e0de01",
+   "metadata": {},
+   "source": [
+    "Q7. Data Cleaning\n",
+    "\n",
+    "Check for missing values\n",
+    "\n",
+    "Handle missing values (if any)\n",
+    "\n",
+    "Check for duplicates\n",
+    "\n",
+    "Interpret:\n",
+    "\n",
+    "Is the dataset clean? What issues did you find? ",
+    "\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "8dce13a5-bd4d-4cbb-8045-fd82a5c559d7",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "\n",
+      "Missing values per column:\n",
+      "age          0\n",
+      "job          0\n",
+      "marital      0\n",
+      "education    0\n",
+      "default      0\n",
+      "balance      0\n",
+      "housing      0\n",
+      "loan         0\n",
+      "contact      0\n",
+      "day          0\n",
+      "month        0\n",
+      "duration     0\n",
+      "campaign     0\n",
+      "pdays        0\n",
+      "previous     0\n",
+      "poutcome     0\n",
+      "deposit      0\n",
+      "dtype: int64\n",
+      "\n",
+      "Number of duplicate rows: 0\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Q7: Data Cleaning\n",
+    "# Checking for missing values\n",
+    "print(\"\\nMissing values per column:\")\n",
+    "print(df.isnull().sum())\n",
+    "\n",
+    "# Checking for duplicates\n",
+    "print(\"\\nNumber of duplicate rows:\", df.duplicated().sum())\n",
+    "\n",
+    "# Interpretation: \n",
+    "# Based on the screenshots, the dataset looks quite clean, \n",
+    "# but you should mention if you find any 'unknown' values \n",
+    "# in columns like 'job' or 'education'."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "01b49b85-8728-48fb-8a0b-5a5dd4b29ff0",
+   "metadata": {},
+   "source": [
+    "Q8. Data Preprocessing\n",
+    "\n",
+    "Convert categorical variables into numerical\n",
+    "\n",
+    "Mention which encoding method you used\n",
+    "Pwskills\n",
+    "\n",
+    "Assignment Questions\n",
+    "Interpret:\n",
+    "\n",
+    "Why is encoding necessary for Decision Trees?"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "a03373c3-82d5-4054-8a17-91d976bd0565",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "KeyError",
+     "evalue": "'y'",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+      "\u001b[31mKeyError\u001b[39m                                  Traceback (most recent call last)",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\indexes\\base.py:3812\u001b[39m, in \u001b[36mIndex.get_loc\u001b[39m\u001b[34m(self, key)\u001b[39m\n\u001b[32m   3811\u001b[39m \u001b[38;5;28;01mtry\u001b[39;00m:\n\u001b[32m-> \u001b[39m\u001b[32m3812\u001b[39m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28;43mself\u001b[39;49m\u001b[43m.\u001b[49m\u001b[43m_engine\u001b[49m\u001b[43m.\u001b[49m\u001b[43mget_loc\u001b[49m\u001b[43m(\u001b[49m\u001b[43mcasted_key\u001b[49m\u001b[43m)\u001b[49m\n\u001b[32m   3813\u001b[39m \u001b[38;5;28;01mexcept\u001b[39;00m \u001b[38;5;167;01mKeyError\u001b[39;00m \u001b[38;5;28;01mas\u001b[39;00m err:\n",
+      "\u001b[36mFile \u001b[39m\u001b[32mpandas/_libs/index.pyx:167\u001b[39m, in \u001b[36mpandas._libs.index.IndexEngine.get_loc\u001b[39m\u001b[34m()\u001b[39m\n",
+      "\u001b[36mFile \u001b[39m\u001b[32mpandas/_libs/index.pyx:196\u001b[39m, in \u001b[36mpandas._libs.index.IndexEngine.get_loc\u001b[39m\u001b[34m()\u001b[39m\n",
+      "\u001b[36mFile \u001b[39m\u001b[32mpandas/_libs/hashtable_class_helper.pxi:7088\u001b[39m, in \u001b[36mpandas._libs.hashtable.PyObjectHashTable.get_item\u001b[39m\u001b[34m()\u001b[39m\n",
+      "\u001b[36mFile \u001b[39m\u001b[32mpandas/_libs/hashtable_class_helper.pxi:7096\u001b[39m, in \u001b[36mpandas._libs.hashtable.PyObjectHashTable.get_item\u001b[39m\u001b[34m()\u001b[39m\n",
+      "\u001b[31mKeyError\u001b[39m: 'y'",
+      "\nThe above exception was the direct cause of the following exception:\n",
+      "\u001b[31mKeyError\u001b[39m                                  Traceback (most recent call last)",
+      "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[7]\u001b[39m\u001b[32m, line 8\u001b[39m\n\u001b[32m      6\u001b[39m binary_cols = [\u001b[33m'\u001b[39m\u001b[33mdefault\u001b[39m\u001b[33m'\u001b[39m, \u001b[33m'\u001b[39m\u001b[33mhousing\u001b[39m\u001b[33m'\u001b[39m, \u001b[33m'\u001b[39m\u001b[33mloan\u001b[39m\u001b[33m'\u001b[39m, \u001b[33m'\u001b[39m\u001b[33my\u001b[39m\u001b[33m'\u001b[39m] \u001b[38;5;66;03m# 'y' is your target variable\u001b[39;00m\n\u001b[32m      7\u001b[39m \u001b[38;5;28;01mfor\u001b[39;00m col \u001b[38;5;129;01min\u001b[39;00m binary_cols:\n\u001b[32m----> \u001b[39m\u001b[32m8\u001b[39m     df_encoded[col] = \u001b[43mdf_encoded\u001b[49m\u001b[43m[\u001b[49m\u001b[43mcol\u001b[49m\u001b[43m]\u001b[49m.map({\u001b[33m'\u001b[39m\u001b[33myes\u001b[39m\u001b[33m'\u001b[39m: \u001b[32m1\u001b[39m, \u001b[33m'\u001b[39m\u001b[33mno\u001b[39m\u001b[33m'\u001b[39m: \u001b[32m0\u001b[39m})\n\u001b[32m     10\u001b[39m \u001b[38;5;28mprint\u001b[39m(\u001b[33m\"\u001b[39m\u001b[33mNew columns after encoding:\u001b[39m\u001b[33m\"\u001b[39m)\n\u001b[32m     11\u001b[39m \u001b[38;5;28mprint\u001b[39m(df_encoded.columns)\n",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\frame.py:4113\u001b[39m, in \u001b[36mDataFrame.__getitem__\u001b[39m\u001b[34m(self, key)\u001b[39m\n\u001b[32m   4111\u001b[39m \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28mself\u001b[39m.columns.nlevels > \u001b[32m1\u001b[39m:\n\u001b[32m   4112\u001b[39m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28mself\u001b[39m._getitem_multilevel(key)\n\u001b[32m-> \u001b[39m\u001b[32m4113\u001b[39m indexer = \u001b[38;5;28;43mself\u001b[39;49m\u001b[43m.\u001b[49m\u001b[43mcolumns\u001b[49m\u001b[43m.\u001b[49m\u001b[43mget_loc\u001b[49m\u001b[43m(\u001b[49m\u001b[43mkey\u001b[49m\u001b[43m)\u001b[49m\n\u001b[32m   4114\u001b[39m \u001b[38;5;28;01mif\u001b[39;00m is_integer(indexer):\n\u001b[32m   4115\u001b[39m     indexer = [indexer]\n",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\indexes\\base.py:3819\u001b[39m, in \u001b[36mIndex.get_loc\u001b[39m\u001b[34m(self, key)\u001b[39m\n\u001b[32m   3814\u001b[39m     \u001b[38;5;28;01mif\u001b[39;00m \u001b[38;5;28misinstance\u001b[39m(casted_key, \u001b[38;5;28mslice\u001b[39m) \u001b[38;5;129;01mor\u001b[39;00m (\n\u001b[32m   3815\u001b[39m         \u001b[38;5;28misinstance\u001b[39m(casted_key, abc.Iterable)\n\u001b[32m   3816\u001b[39m         \u001b[38;5;129;01mand\u001b[39;00m \u001b[38;5;28many\u001b[39m(\u001b[38;5;28misinstance\u001b[39m(x, \u001b[38;5;28mslice\u001b[39m) \u001b[38;5;28;01mfor\u001b[39;00m x \u001b[38;5;129;01min\u001b[39;00m casted_key)\n\u001b[32m   3817\u001b[39m     ):\n\u001b[32m   3818\u001b[39m         \u001b[38;5;28;01mraise\u001b[39;00m InvalidIndexError(key)\n\u001b[32m-> \u001b[39m\u001b[32m3819\u001b[39m     \u001b[38;5;28;01mraise\u001b[39;00m \u001b[38;5;167;01mKeyError\u001b[39;00m(key) \u001b[38;5;28;01mfrom\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[34;01merr\u001b[39;00m\n\u001b[32m   3820\u001b[39m \u001b[38;5;28;01mexcept\u001b[39;00m \u001b[38;5;167;01mTypeError\u001b[39;00m:\n\u001b[32m   3821\u001b[39m     \u001b[38;5;66;03m# If we have a listlike key, _check_indexing_error will raise\u001b[39;00m\n\u001b[32m   3822\u001b[39m     \u001b[38;5;66;03m#  InvalidIndexError. Otherwise we fall through and re-raise\u001b[39;00m\n\u001b[32m   3823\u001b[39m     \u001b[38;5;66;03m#  the TypeError.\u001b[39;00m\n\u001b[32m   3824\u001b[39m     \u001b[38;5;28mself\u001b[39m._check_indexing_error(key)\n",
+      "\u001b[31mKeyError\u001b[39m: 'y'"
+     ]
+    }
+   ],
+   "source": [
+    "# Q8: Convert categorical variables into numerical\n",
+    "# Using pd.get_dummies is the most efficient way for multiple categories\n",
+    "df_encoded = pd.get_dummies(df, columns=['job', 'marital', 'education', 'contact', 'month'], drop_first=True)\n",
+    "\n",
+    "# Convert binary 'yes/no' columns to 0 and 1\n",
+    "binary_cols = ['default', 'housing', 'loan', 'y'] # 'y' is your target variable\n",
+    "for col in binary_cols:\n",
+    "    df_encoded[col] = df_encoded[col].map({'yes': 1, 'no': 0})\n",
+    "\n",
+    "print(\"New columns after encoding:\")\n",
+    "print(df_encoded.columns)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "2f3691d4-7ab6-49b9-a634-a0552a76dd3f",
+   "metadata": {},
+   "source": [
+    "Interpretation for your assignment:\n",
+    "\n",
+    "Why is encoding necessary? Mathematical models cannot perform calculations on text. Encoding transforms categorical labels into a mathematical format (vectors or integers) so the algorithm can calculate \"Gini Impurity\" or \"Entropy\" to split the nodes."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "6b9ab9d9-7249-4e2d-b45c-5fe9541d4ebe",
+   "metadata": {},
+   "source": [
+    "Q9. Feature Selection & Splitting\n",
+    "\n",
+    "Separate:\n",
+    "\n",
+    "Features (X)\n",
+    "\n",
+    "Target (y)\n",
+    "\n",
+    "Perform train-test split (80-20)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "ef857377-9fba-4988-92fe-ced20a01b6a6",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "KeyError",
+     "evalue": "\"['y'] not found in axis\"",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+      "\u001b[31mKeyError\u001b[39m                                  Traceback (most recent call last)",
+      "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[9]\u001b[39m\u001b[32m, line 2\u001b[39m\n\u001b[32m      1\u001b[39m \u001b[38;5;66;03m# Separate Features and Target\u001b[39;00m\n\u001b[32m----> \u001b[39m\u001b[32m2\u001b[39m X = \u001b[43mdf_encoded\u001b[49m\u001b[43m.\u001b[49m\u001b[43mdrop\u001b[49m\u001b[43m(\u001b[49m\u001b[33;43m'\u001b[39;49m\u001b[33;43my\u001b[39;49m\u001b[33;43m'\u001b[39;49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43maxis\u001b[49m\u001b[43m=\u001b[49m\u001b[32;43m1\u001b[39;49m\u001b[43m)\u001b[49m\n\u001b[32m      3\u001b[39m y = df_encoded[\u001b[33m'\u001b[39m\u001b[33my\u001b[39m\u001b[33m'\u001b[39m]\n\u001b[32m      5\u001b[39m \u001b[38;5;66;03m# Perform train-test split (80% train, 20% test)\u001b[39;00m\n",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\frame.py:5603\u001b[39m, in \u001b[36mDataFrame.drop\u001b[39m\u001b[34m(self, labels, axis, index, columns, level, inplace, errors)\u001b[39m\n\u001b[32m   5455\u001b[39m \u001b[38;5;28;01mdef\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[34mdrop\u001b[39m(\n\u001b[32m   5456\u001b[39m     \u001b[38;5;28mself\u001b[39m,\n\u001b[32m   5457\u001b[39m     labels: IndexLabel | \u001b[38;5;28;01mNone\u001b[39;00m = \u001b[38;5;28;01mNone\u001b[39;00m,\n\u001b[32m   (...)\u001b[39m\u001b[32m   5464\u001b[39m     errors: IgnoreRaise = \u001b[33m\"\u001b[39m\u001b[33mraise\u001b[39m\u001b[33m\"\u001b[39m,\n\u001b[32m   5465\u001b[39m ) -> DataFrame | \u001b[38;5;28;01mNone\u001b[39;00m:\n\u001b[32m   5466\u001b[39m \u001b[38;5;250m    \u001b[39m\u001b[33;03m\"\"\"\u001b[39;00m\n\u001b[32m   5467\u001b[39m \u001b[33;03m    Drop specified labels from rows or columns.\u001b[39;00m\n\u001b[32m   5468\u001b[39m \n\u001b[32m   (...)\u001b[39m\u001b[32m   5601\u001b[39m \u001b[33;03m            weight  1.0     0.8\u001b[39;00m\n\u001b[32m   5602\u001b[39m \u001b[33;03m    \"\"\"\u001b[39;00m\n\u001b[32m-> \u001b[39m\u001b[32m5603\u001b[39m     \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28;43msuper\u001b[39;49m\u001b[43m(\u001b[49m\u001b[43m)\u001b[49m\u001b[43m.\u001b[49m\u001b[43mdrop\u001b[49m\u001b[43m(\u001b[49m\n\u001b[32m   5604\u001b[39m \u001b[43m        \u001b[49m\u001b[43mlabels\u001b[49m\u001b[43m=\u001b[49m\u001b[43mlabels\u001b[49m\u001b[43m,\u001b[49m\n\u001b[32m   5605\u001b[39m \u001b[43m        \u001b[49m\u001b[43maxis\u001b[49m\u001b[43m=\u001b[49m\u001b[43maxis\u001b[49m\u001b[43m,\u001b[49m\n\u001b[32m   5606\u001b[39m \u001b[43m        \u001b[49m\u001b[43mindex\u001b[49m\u001b[43m=\u001b[49m\u001b[43mindex\u001b[49m\u001b[43m,\u001b[49m\n\u001b[32m   5607\u001b[39m \u001b[43m        \u001b[49m\u001b[43mcolumns\u001b[49m\u001b[43m=\u001b[49m\u001b[43mcolumns\u001b[49m\u001b[43m,\u001b[49m\n\u001b[32m   5608\u001b[39m \u001b[43m        \u001b[49m\u001b[43mlevel\u001b[49m\u001b[43m=\u001b[49m\u001b[43mlevel\u001b[49m\u001b[43m,\u001b[49m\n\u001b[32m   5609\u001b[39m \u001b[43m        \u001b[49m\u001b[43minplace\u001b[49m\u001b[43m=\u001b[49m\u001b[43minplace\u001b[49m\u001b[43m,\u001b[49m\n\u001b[32m   5610\u001b[39m \u001b[43m        \u001b[49m\u001b[43merrors\u001b[49m\u001b[43m=\u001b[49m\u001b[43merrors\u001b[49m\u001b[43m,\u001b[49m\n\u001b[32m   5611\u001b[39m \u001b[43m    \u001b[49m\u001b[43m)\u001b[49m\n",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\generic.py:4810\u001b[39m, in \u001b[36mNDFrame.drop\u001b[39m\u001b[34m(self, labels, axis, index, columns, level, inplace, errors)\u001b[39m\n\u001b[32m   4808\u001b[39m \u001b[38;5;28;01mfor\u001b[39;00m axis, labels \u001b[38;5;129;01min\u001b[39;00m axes.items():\n\u001b[32m   4809\u001b[39m     \u001b[38;5;28;01mif\u001b[39;00m labels \u001b[38;5;129;01mis\u001b[39;00m \u001b[38;5;129;01mnot\u001b[39;00m \u001b[38;5;28;01mNone\u001b[39;00m:\n\u001b[32m-> \u001b[39m\u001b[32m4810\u001b[39m         obj = \u001b[43mobj\u001b[49m\u001b[43m.\u001b[49m\u001b[43m_drop_axis\u001b[49m\u001b[43m(\u001b[49m\u001b[43mlabels\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43maxis\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43mlevel\u001b[49m\u001b[43m=\u001b[49m\u001b[43mlevel\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43merrors\u001b[49m\u001b[43m=\u001b[49m\u001b[43merrors\u001b[49m\u001b[43m)\u001b[49m\n\u001b[32m   4812\u001b[39m \u001b[38;5;28;01mif\u001b[39;00m inplace:\n\u001b[32m   4813\u001b[39m     \u001b[38;5;28mself\u001b[39m._update_inplace(obj)\n",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\generic.py:4852\u001b[39m, in \u001b[36mNDFrame._drop_axis\u001b[39m\u001b[34m(self, labels, axis, level, errors, only_slice)\u001b[39m\n\u001b[32m   4850\u001b[39m         new_axis = axis.drop(labels, level=level, errors=errors)\n\u001b[32m   4851\u001b[39m     \u001b[38;5;28;01melse\u001b[39;00m:\n\u001b[32m-> \u001b[39m\u001b[32m4852\u001b[39m         new_axis = \u001b[43maxis\u001b[49m\u001b[43m.\u001b[49m\u001b[43mdrop\u001b[49m\u001b[43m(\u001b[49m\u001b[43mlabels\u001b[49m\u001b[43m,\u001b[49m\u001b[43m \u001b[49m\u001b[43merrors\u001b[49m\u001b[43m=\u001b[49m\u001b[43merrors\u001b[49m\u001b[43m)\u001b[49m\n\u001b[32m   4853\u001b[39m     indexer = axis.get_indexer(new_axis)\n\u001b[32m   4855\u001b[39m \u001b[38;5;66;03m# Case for non-unique axis\u001b[39;00m\n\u001b[32m   4856\u001b[39m \u001b[38;5;28;01melse\u001b[39;00m:\n",
+      "\u001b[36mFile \u001b[39m\u001b[32m~\\anaconda3\\Lib\\site-packages\\pandas\\core\\indexes\\base.py:7136\u001b[39m, in \u001b[36mIndex.drop\u001b[39m\u001b[34m(self, labels, errors)\u001b[39m\n\u001b[32m   7134\u001b[39m \u001b[38;5;28;01mif\u001b[39;00m mask.any():\n\u001b[32m   7135\u001b[39m     \u001b[38;5;28;01mif\u001b[39;00m errors != \u001b[33m\"\u001b[39m\u001b[33mignore\u001b[39m\u001b[33m\"\u001b[39m:\n\u001b[32m-> \u001b[39m\u001b[32m7136\u001b[39m         \u001b[38;5;28;01mraise\u001b[39;00m \u001b[38;5;167;01mKeyError\u001b[39;00m(\u001b[33mf\u001b[39m\u001b[33m\"\u001b[39m\u001b[38;5;132;01m{\u001b[39;00mlabels[mask].tolist()\u001b[38;5;132;01m}\u001b[39;00m\u001b[33m not found in axis\u001b[39m\u001b[33m\"\u001b[39m)\n\u001b[32m   7137\u001b[39m     indexer = indexer[~mask]\n\u001b[32m   7138\u001b[39m \u001b[38;5;28;01mreturn\u001b[39;00m \u001b[38;5;28mself\u001b[39m.delete(indexer)\n",
+      "\u001b[31mKeyError\u001b[39m: \"['y'] not found in axis\""
+     ]
+    }
+   ],
+   "source": [
+    "# Separate Features and Target\n",
+    "X = df_encoded.drop('y', axis=1)\n",
+    "y = df_encoded['y']\n",
+    "\n",
+    "# Perform train-test split (80% train, 20% test)\n",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=42)\n",
+    "\n",
+    "print(f\"Training set size: {X_train.shape}\")\n",
+    "print(f\"Testing set size: {X_test.shape}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "48c678ee-7c1f-4638-8305-5d201bc8d197",
+   "metadata": {},
+   "source": [
+    "Interpretation:\n",
+    "\n",
+    "Why is train-test split important? It allows us to evaluate how the model performs on unseen data. If we only tested on the training data, we wouldn't know if the model actually learned the patterns or just memorized the answers (overfitting)."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "72e62e2f-5e7a-4f50-b100-70f757aef23c",
+   "metadata": {},
+   "source": [
+    "Q10. Model Building"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "id": "5c184c1b-d826-4217-8564-22f1774682e3",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "NameError",
+     "evalue": "name 'DecisionTreeClassifier' is not defined",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+      "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+      "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[11]\u001b[39m\u001b[32m, line 2\u001b[39m\n\u001b[32m      1\u001b[39m \u001b[38;5;66;03m# Train a Decision Tree Classifier\u001b[39;00m\n\u001b[32m----> \u001b[39m\u001b[32m2\u001b[39m dt_model = \u001b[43mDecisionTreeClassifier\u001b[49m(criterion=\u001b[33m'\u001b[39m\u001b[33mgini\u001b[39m\u001b[33m'\u001b[39m, max_depth=\u001b[32m5\u001b[39m, random_state=\u001b[32m42\u001b[39m)\n\u001b[32m      3\u001b[39m dt_model.fit(X_train, y_train)\n\u001b[32m      5\u001b[39m \u001b[38;5;66;03m# Make predictions\u001b[39;00m\n",
+      "\u001b[31mNameError\u001b[39m: name 'DecisionTreeClassifier' is not defined"
+     ]
+    }
+   ],
+   "source": [
+    "# Train a Decision Tree Classifier\n",
+    "dt_model = DecisionTreeClassifier(criterion='gini', max_depth=5, random_state=42)\n",
+    "dt_model.fit(X_train, y_train)\n",
+    "\n",
+    "# Make predictions\n",
+    "y_pred = dt_model.predict(X_test)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "afb0bd39-0d74-42a3-96a7-b01999761847",
+   "metadata": {},
+   "source": [
+    "Interpretation:\n",
+    "\n",
+    "What does max_depth control? It limits how many levels the tree can grow. A depth of 5 prevents the tree from becoming too complex, which helps in reducing overfitting and making the model easier to visualize."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d69b8922-80e9-4115-aa8f-a67dbd63cd6d",
+   "metadata": {},
+   "source": [
+    "Q11. Model Evaluation"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "id": "b302d3ce-50be-4b18-9fbe-5319f47bf9f3",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "NameError",
+     "evalue": "name 'y_test' is not defined",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+      "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+      "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[12]\u001b[39m\u001b[32m, line 4\u001b[39m\n\u001b[32m      1\u001b[39m \u001b[38;5;28;01mfrom\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[34;01msklearn\u001b[39;00m\u001b[34;01m.\u001b[39;00m\u001b[34;01mmetrics\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[38;5;28;01mimport\u001b[39;00m accuracy_score, confusion_matrix, classification_report\n\u001b[32m      3\u001b[39m \u001b[38;5;66;03m# Calculate Accuracy\u001b[39;00m\n\u001b[32m----> \u001b[39m\u001b[32m4\u001b[39m accuracy = accuracy_score(\u001b[43my_test\u001b[49m, y_pred)\n\u001b[32m      5\u001b[39m \u001b[38;5;28mprint\u001b[39m(\u001b[33mf\u001b[39m\u001b[33m\"\u001b[39m\u001b[33mAccuracy Score: \u001b[39m\u001b[38;5;132;01m{\u001b[39;00maccuracy\u001b[38;5;132;01m:\u001b[39;00m\u001b[33m.2f\u001b[39m\u001b[38;5;132;01m}\u001b[39;00m\u001b[33m\"\u001b[39m)\n\u001b[32m      7\u001b[39m \u001b[38;5;66;03m# Confusion Matrix\u001b[39;00m\n",
+      "\u001b[31mNameError\u001b[39m: name 'y_test' is not defined"
+     ]
+    }
+   ],
+   "source": [
+    "from sklearn.metrics import accuracy_score, confusion_matrix, classification_report\n",
+    "\n",
+    "# Calculate Accuracy\n",
+    "accuracy = accuracy_score(y_test, y_pred)\n",
+    "print(f\"Accuracy Score: {accuracy:.2f}\")\n",
+    "\n",
+    "# Confusion Matrix\n",
+    "print(\"Confusion Matrix:\")\n",
+    "print(confusion_matrix(y_test, y_pred))\n",
+    "\n",
+    "# Classification Report\n",
+    "print(\"\\nClassification Report:\")\n",
+    "print(classification_report(y_test, y_pred))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "49a7c415-b876-41cc-8a61-388a7de1e701",
+   "metadata": {},
+   "source": [
+    "Interpret (MUST):\n",
+    "\n",
+    "Is the model performing well? Generally, an accuracy above 80% is good, but you must check if it's predicting \"yes\" correctly, not just \"no.\"\n",
+    "\n",
+    "Precision & Recall: Precision tells us: \"Of all customers we predicted would say yes, how many actually did?\" Recall tells us: \"Of all customers who actually said yes, how many did we correctly identify?\"\n",
+    "\n",
+    "Class Imbalance: In bank datasets, most people say \"no.\" If 90% of your data is \"no,\" the model might get 90% accuracy just by guessing \"no\" every time. This is a class imbalance."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "e62dd717-f209-454e-b323-2ce6c7157eb9",
+   "metadata": {},
+   "source": [
+    "Q12. Overfitting Check"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "id": "f6b61958-0278-419b-869f-8c36181f79b1",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "NameError",
+     "evalue": "name 'y_train' is not defined",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+      "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+      "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[13]\u001b[39m\u001b[32m, line 1\u001b[39m\n\u001b[32m----> \u001b[39m\u001b[32m1\u001b[39m train_accuracy = accuracy_score(\u001b[43my_train\u001b[49m, dt_model.predict(X_train))\n\u001b[32m      2\u001b[39m test_accuracy = accuracy_score(y_test, y_pred)\n\u001b[32m      4\u001b[39m \u001b[38;5;28mprint\u001b[39m(\u001b[33mf\u001b[39m\u001b[33m\"\u001b[39m\u001b[33mTraining Accuracy: \u001b[39m\u001b[38;5;132;01m{\u001b[39;00mtrain_accuracy\u001b[38;5;132;01m:\u001b[39;00m\u001b[33m.2f\u001b[39m\u001b[38;5;132;01m}\u001b[39;00m\u001b[33m\"\u001b[39m)\n",
+      "\u001b[31mNameError\u001b[39m: name 'y_train' is not defined"
+     ]
+    }
+   ],
+   "source": [
+    "train_accuracy = accuracy_score(y_train, dt_model.predict(X_train))\n",
+    "test_accuracy = accuracy_score(y_test, y_pred)\n",
+    "\n",
+    "print(f\"Training Accuracy: {train_accuracy:.2f}\")\n",
+    "print(f\"Testing Accuracy: {test_accuracy:.2f}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d7026d1e-7a04-42c9-93eb-ded1ab0683fa",
+   "metadata": {},
+   "source": [
+    "Interpret:\n",
+    "\n",
+    "If Training > Testing by a large margin (e.g., 98% vs 80%), the model is overfitting.\n",
+    "\n",
+    "If they are close (e.g., 85% vs 83%), the model is well-generalized."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d90506b1-0a29-4b26-bfe8-9f26d27e558b",
+   "metadata": {},
+   "source": [
+    "Q13. Pruning Experiment"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "id": "a81dc3b0-a23b-4e81-ad44-4e1c56d28f90",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "NameError",
+     "evalue": "name 'DecisionTreeClassifier' is not defined",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+      "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+      "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[15]\u001b[39m\u001b[32m, line 2\u001b[39m\n\u001b[32m      1\u001b[39m \u001b[38;5;66;03m# Train a more \"pruned\" model\u001b[39;00m\n\u001b[32m----> \u001b[39m\u001b[32m2\u001b[39m pruned_model = \u001b[43mDecisionTreeClassifier\u001b[49m(max_depth=\u001b[32m3\u001b[39m, min_samples_split=\u001b[32m20\u001b[39m, random_state=\u001b[32m42\u001b[39m)\n\u001b[32m      3\u001b[39m pruned_model.fit(X_train, y_train)\n\u001b[32m      5\u001b[39m pruned_pred = pruned_model.predict(X_test)\n",
+      "\u001b[31mNameError\u001b[39m: name 'DecisionTreeClassifier' is not defined"
+     ]
+    }
+   ],
+   "source": [
+    "# Train a more \"pruned\" model\n",
+    "pruned_model = DecisionTreeClassifier(max_depth=3, min_samples_split=20, random_state=42)\n",
+    "pruned_model.fit(X_train, y_train)\n",
+    "\n",
+    "pruned_pred = pruned_model.predict(X_test)\n",
+    "print(f\"Pruned Model Accuracy: {accuracy_score(y_test, pruned_pred):.2f}\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "0d8e64be-4ba1-4e8a-bf8f-c431621825a1",
+   "metadata": {},
+   "source": [
+    "Interpret: Compare this accuracy to the max_depth=5 model. Usually, the deeper tree has higher accuracy but a higher risk of overfitting. The pruned tree is simpler and easier for a bank manager to understand."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "9b65bea6-6738-45f8-b122-a64c62658692",
+   "metadata": {},
+   "source": [
+    "Q14. Feature Importance"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 16,
+   "id": "b36aea61-df49-4137-934f-358bb15de238",
+   "metadata": {},
+   "outputs": [
+    {
+     "ename": "NameError",
+     "evalue": "name 'dt_model' is not defined",
+     "output_type": "error",
+     "traceback": [
+      "\u001b[31m---------------------------------------------------------------------------\u001b[39m",
+      "\u001b[31mNameError\u001b[39m                                 Traceback (most recent call last)",
+      "\u001b[36mCell\u001b[39m\u001b[36m \u001b[39m\u001b[32mIn[16]\u001b[39m\u001b[32m, line 4\u001b[39m\n\u001b[32m      1\u001b[39m \u001b[38;5;28;01mimport\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[34;01mmatplotlib\u001b[39;00m\u001b[34;01m.\u001b[39;00m\u001b[34;01mpyplot\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[38;5;28;01mas\u001b[39;00m\u001b[38;5;250m \u001b[39m\u001b[34;01mplt\u001b[39;00m\n\u001b[32m      3\u001b[39m \u001b[38;5;66;03m# Extract importance\u001b[39;00m\n\u001b[32m----> \u001b[39m\u001b[32m4\u001b[39m importances = pd.Series(\u001b[43mdt_model\u001b[49m.feature_importances_, index=X.columns)\n\u001b[32m      5\u001b[39m top_5 = importances.sort_values(ascending=\u001b[38;5;28;01mFalse\u001b[39;00m).head(\u001b[32m5\u001b[39m)\n\u001b[32m      7\u001b[39m \u001b[38;5;66;03m# Plot\u001b[39;00m\n",
+      "\u001b[31mNameError\u001b[39m: name 'dt_model' is not defined"
+     ]
+    }
+   ],
+   "source": [
+    "import matplotlib.pyplot as plt\n",
+    "\n",
+    "# Extract importance\n",
+    "importances = pd.Series(dt_model.feature_importances_, index=X.columns)\n",
+    "top_5 = importances.sort_values(ascending=False).head(5)\n",
+    "\n",
+    "# Plot\n",
+    "top_5.plot(kind='barh', color='skyblue')\n",
+    "plt.title(\"Top 5 Important Features\")\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "cb74667a-f00d-4d3f-8b7d-fa4cfb76f9f8",
+   "metadata": {},
+   "source": [
+    "Interpret:\n",
+    "Usually, duration (length of the last call) is the most influential feature in this dataset. If the call lasts longer, the customer is more likely to say \"yes.\""
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "4428eb2f-7c3b-42ba-8862-74e22179ef88",
+   "metadata": {},
+   "source": [
+    "Q15. Business Insights"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "2a036e3b-b6fb-48b1-9377-8a5d610e3ac2",
+   "metadata": {},
+   "source": [
+    "Which type of customers are more likely to say \"yes\"? Usually, those with longer call durations, higher balances, and those who were contacted via cellular phones rather than landlines.\n",
+    "\n",
+    "What strategy should the bank use? 1.  Focus on Engagement: Since duration matters, train staff to keep customers engaged longer.\n",
+    "2.  Targeting: Use the model to target customers with \"High Importance\" features (like specific job types or age groups) to save marketing costs."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "50058844-2456-4119-a272-051c863e62af",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python [conda env:base] *",
+   "language": "python",
+   "name": "conda-base-py"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.9"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
